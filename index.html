@@ -1255,10 +1255,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
         const token = ++openingToken;
         try {
-          if (!file.size) throw new Error('選択されたファイルサイズが0です。iCloud上のEPUBを端末にダウンロードしてから再選択してください。');
+          if (!file.size) {
+            logDebug('file.size.zero.warn', {
+              message: 'File.size is 0. iOS Files/iCloud may have returned a cloud placeholder instead of local bytes. Read attempts will continue for diagnosis.',
+              file: describeFile(file)
+            }, 'warn');
+            bookMeta.textContent = `EPUBを解析しています… ${file.name || ''}（0Bとして渡されています）`;
+            statusText.textContent = 'iOSから0Bファイルとして渡されています。読み取りを試行中…';
+          }
           const buffer = await readFileAsArrayBuffer(file);
           if (token !== openingToken) return;
-          if (!buffer || !buffer.byteLength) throw new Error('ファイル本文を取得できませんでした。');
+          if (!buffer || !buffer.byteLength) {
+            logDebug('file.read.empty', { file: describeFile(file), buffer: describeBuffer(buffer) }, 'error');
+            if (file && file.size === 0) {
+              throw new Error('選択されたEPUBが0バイトとしてSafariに渡されています。EPUB本体がiCloud/ファイルアプリ上で未ダウンロードの可能性があります。ファイルアプリでEPUBを長押しして「ダウンロード」または「今すぐダウンロード」し、可能なら「このiPhone内」へコピーしてから再選択してください。');
+            }
+            throw new Error('ファイル本文を取得できませんでした。');
+          }
           logDebug('file.read.done', { buffer: describeBuffer(buffer), magic: fileMagic(buffer) });
           statusText.textContent = 'EPUB ZIPを展開しています…';
           currentZip = await loadZipWithDiagnostics(file, buffer);
@@ -1315,7 +1328,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           showDebugPanel();
           logDebug('openFile.failed', describeError(error), 'error');
           const detail = error && error.message ? error.message : String(error || '不明なエラー');
-          reader.innerHTML = `<div class="empty"><h1>読み込み失敗</h1><p>EPUBを読み込めませんでした。</p><p class="hint">詳細: ${escapeHtml(detail)}</p><p class="hint">iOSのファイルアプリ内プレビューで失敗する場合は、EPUBをいったん「このiPad内」へダウンロードしてから選ぶか、共有メニューからSafariでHTMLを開いてください。</p></div>`;
+          reader.innerHTML = `<div class="empty"><h1>読み込み失敗</h1><p>EPUBを読み込めませんでした。</p><p class="hint">詳細: ${escapeHtml(detail)}</p><p class="hint">iPhone/iPadでファイルサイズが0Bになる場合は、EPUB本体がiCloud上の未ダウンロード状態です。ファイルアプリでEPUBを長押しして「ダウンロード」または「今すぐダウンロード」し、可能なら「このiPhone内」/「このiPad内」へコピーしてから再選択してください。</p><p class="hint">このHTMLは、0Bでも File.arrayBuffer → FileReader まで試行して診断ログを残します。両方0BならWebページ側から本文を取得する手段はありません。</p></div>`;
           bookMeta.textContent = '読み込み失敗';
           statusText.textContent = `EPUBを読み込めませんでした: ${detail}`;
           showToast('EPUBの読み込みに失敗しました。画面内の詳細を確認してください。');
@@ -1329,7 +1342,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             logDebug('file.arrayBuffer.start');
             const buffer = await file.arrayBuffer();
             logDebug('file.arrayBuffer.done', describeBuffer(buffer));
-            return buffer;
+            if (buffer && buffer.byteLength) return buffer;
+            if (!(file && file.size === 0)) return buffer;
+            logDebug('file.arrayBuffer.empty.tryFileReader', {
+              message: 'arrayBuffer() returned 0 bytes while File.size is 0. Trying FileReader as a fallback.',
+              buffer: describeBuffer(buffer)
+            }, 'warn');
           } catch (error) {
             logDebug('file.arrayBuffer.failed', describeError(error), 'warn');
           }
