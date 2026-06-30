@@ -35,6 +35,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       --button-text: #111;
       --accent: #333;
       --reader-width: 860px;
+      --topbar-height: 42px;
+      --status-height: 30px;
       --font-size: 15px;
       --line-height: 1.88;
       --ui-font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
@@ -86,7 +88,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     .app {
       display: grid;
       grid-template-columns: 270px 1fr;
-      grid-template-rows: 42px 1fr;
+      grid-template-rows: var(--topbar-height) minmax(0, 1fr);
       height: 100%;
       height: 100dvh;
       min-width: 0;
@@ -102,6 +104,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       border-bottom: 1px solid var(--line);
       background: var(--panel);
       font-size: 13px;
+      height: var(--topbar-height);
+      min-height: 0;
+      overflow: hidden;
     }
 
     .title {
@@ -201,7 +206,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       top: 0;
       left: 0;
       right: 0;
-      height: 30px;
+      height: var(--status-height);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -218,7 +223,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     #scrollPane {
       position: absolute;
-      inset: 30px 0 0 0;
+      inset: var(--status-height) 0 0 0;
       overflow-y: auto;
       overflow-x: hidden;
       scroll-behavior: auto;
@@ -432,7 +437,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 
     @media (max-width: 780px) {
-      .app { grid-template-columns: 1fr; grid-template-rows: 46px 1fr; }
+      :root { --topbar-height: 46px; }
+      .app { grid-template-columns: 1fr; grid-template-rows: var(--topbar-height) minmax(0, 1fr); }
       .topbar { gap: 6px; padding: 5px 6px; }
       button, select, .file-label { height: 34px; padding: 0 9px; font-size: 13px; }
       .toolbar { gap: 5px; }
@@ -441,15 +447,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         position: fixed;
         z-index: 12;
         left: 0;
-        top: 46px;
+        top: var(--topbar-height);
         bottom: 0;
         width: min(86vw, 320px);
+        box-shadow: 8px 0 20px rgba(0,0,0,.18);
       }
-      body:not(.hide-toc) aside { display: flex; }
+      body.mobile-toc-open aside { display: flex; }
+      body.mobile-toc-open::after {
+        content: "";
+        position: fixed;
+        left: min(86vw, 320px);
+        right: 0;
+        top: var(--topbar-height);
+        bottom: 0;
+        background: rgba(0,0,0,.16);
+        z-index: 11;
+      }
       .main { grid-column: 1; }
       .title { max-width: 44vw; }
       #reader, .empty { width: calc(100% - 48px); }
       .status { padding-right: 42px; }
+      .debug-panel { max-height: min(54vh, 480px); }
     }
 
     @media (max-width: 540px) {
@@ -461,6 +479,128 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       .status { padding-right: 28px; }
       .modal { width: 96vw; max-height: 84vh; }
     }
+
+    @media (max-width: 430px) {
+      :root {
+        --topbar-height: 82px;
+        --status-height: 28px;
+        --font-size: 14px;
+        --line-height: 1.78;
+      }
+      body[data-size="small"] { --font-size: 14px; }
+      body[data-size="medium"] { --font-size: 16px; }
+      body[data-size="large"] { --font-size: 18px; }
+      body[data-size="xlarge"] { --font-size: 20px; }
+      .topbar {
+        align-items: flex-start;
+        gap: 4px;
+        padding: 4px;
+        overflow: hidden;
+      }
+      .toolbar {
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 4px;
+        overflow: hidden;
+        height: 100%;
+        scrollbar-width: none;
+      }
+      .toolbar::-webkit-scrollbar { display: none; }
+      button, select, .file-label {
+        height: 34px;
+        padding: 0 6px;
+        font-size: 12px;
+        line-height: 1;
+      }
+      #toggleToc { width: 46px; }
+      .file-label { width: 86px; display: inline-flex; align-items: center; justify-content: center; }
+      #resumeBtn, #addBookmarkBtn, #deleteBookmarkBtn {
+        width: 40px;
+        padding: 0;
+        font-size: 0;
+      }
+      #resumeBtn::after { content: "続"; font-size: 12px; }
+      #addBookmarkBtn::after { content: "栞+"; font-size: 12px; }
+      #deleteBookmarkBtn::after { content: "栞-"; font-size: 12px; }
+      #sizeSelect { width: 88px; }
+      #fontSelect { width: 72px; }
+      #bookmarkSelect { width: 66px; }
+      #toggleDebug { width: 46px; padding: 0; }
+      #themeSelect { width: 72px; }
+      body:not(.has-book) #resumeBtn,
+      body:not(.has-book) #addBookmarkBtn,
+      body:not(.has-book) #bookmarkSelect,
+      body:not(.has-book) #deleteBookmarkBtn {
+        display: none;
+      }
+      aside { width: min(88vw, 320px); }
+      body.mobile-toc-open::after { left: min(88vw, 320px); }
+      .meta { padding: 8px 10px; font-size: 11px; }
+      #toc a { padding-top: 7px; padding-bottom: 7px; font-size: 13px; }
+      .status {
+        height: var(--status-height);
+        padding: 0 25px 0 9px;
+        gap: 8px;
+        font-size: 11px;
+      }
+      #statusText { white-space: nowrap; }
+      #scrollPane { inset: var(--status-height) 0 0 0; }
+      #reader {
+        width: 100%;
+        min-height: calc(100% - 60px);
+        margin: 0;
+        padding: 22px 28px calc(72px + env(safe-area-inset-bottom)) 18px;
+        overflow-wrap: anywhere;
+        word-break: normal;
+      }
+      #reader p { text-align: start; }
+      .empty {
+        width: calc(100% - 22px);
+        margin: 24px auto;
+        padding: 16px;
+      }
+      .empty h1 { font-size: 18px; }
+      .empty p { font-size: 13px; line-height: 1.65; }
+      .seeker {
+        top: 35px;
+        right: 3px;
+        bottom: 10px;
+        width: 14px;
+        opacity: .82;
+      }
+      .seek-track { left: 6px; width: 2px; }
+      .seek-thumb { left: 1px; width: 12px; height: 30px; }
+      .seek-label { display: none; }
+      .modal-backdrop { padding: 6px; }
+      .modal { width: calc(100vw - 12px); max-height: 92vh; }
+      .modal-head { padding: 7px 8px; }
+      #noteBody { padding: 13px 14px 18px; font-size: 14px; line-height: 1.78; }
+      .debug-panel {
+        left: 6px;
+        right: 6px;
+        bottom: 6px;
+        width: auto;
+        max-height: 58vh;
+        font-size: 10px;
+      }
+      .debug-head { gap: 5px; padding: 6px; font-size: 11px; }
+      .debug-head button { height: 24px; padding: 0 6px; }
+    }
+
+    @media (max-width: 360px) {
+      :root { --topbar-height: 86px; }
+      button, select, .file-label { font-size: 11px; }
+      #toggleToc { width: 42px; }
+      .file-label { width: 80px; }
+      #resumeBtn, #addBookmarkBtn, #deleteBookmarkBtn { width: 38px; }
+      #sizeSelect { width: 84px; }
+      #fontSelect { width: 68px; }
+      #bookmarkSelect { width: 62px; }
+      #toggleDebug { width: 42px; }
+      #themeSelect { width: 68px; }
+      #reader { padding-left: 16px; padding-right: 25px; }
+    }
+
   </style>
 </head>
 <body data-theme="gray" data-size="small" data-font="mincho">
@@ -571,6 +711,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const seekTrack = $('#seekTrack');
       const seekThumb = $('#seekThumb');
       const seekLabel = $('#seekLabel');
+      const mobileTocQuery = window.matchMedia ? window.matchMedia('(max-width: 780px)') : null;
       const noteBackdrop = $('#noteBackdrop');
       const noteTitle = $('#noteTitle');
       const noteBody = $('#noteBody');
@@ -943,9 +1084,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         requestAnimationFrame(() => { scrollToRatio(ratio); updateScrollInfo(); });
       });
 
-      $('#toggleToc').addEventListener('click', () => {
+      const toggleTocBtn = $('#toggleToc');
+      toggleTocBtn.addEventListener('click', () => {
+        if (isMobileTocLayout()) {
+          const willOpen = !document.body.classList.contains('mobile-toc-open');
+          document.body.classList.add('hide-toc');
+          document.body.classList.toggle('mobile-toc-open', willOpen);
+          return;
+        }
         document.body.classList.toggle('hide-toc');
+        document.body.classList.remove('mobile-toc-open');
         safeSet('reader-hide-toc', document.body.classList.contains('hide-toc') ? '1' : '0');
+      });
+
+      document.addEventListener('click', event => {
+        if (!isMobileTocLayout() || !document.body.classList.contains('mobile-toc-open')) return;
+        if (event.target.closest('aside') || event.target.closest('#toggleToc')) return;
+        closeMobileToc();
       });
 
       resumeBtn.addEventListener('click', () => restoreSavedPosition(true));
@@ -959,6 +1114,31 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       });
       deleteBookmarkBtn.addEventListener('click', deleteSelectedBookmark);
 
+      function isMobileTocLayout() {
+        return !!(mobileTocQuery && mobileTocQuery.matches);
+      }
+
+      function closeMobileToc() {
+        document.body.classList.remove('mobile-toc-open');
+      }
+
+      function syncTocForViewport() {
+        if (isMobileTocLayout()) {
+          document.body.classList.add('hide-toc');
+          document.body.classList.remove('mobile-toc-open');
+          return;
+        }
+        document.body.classList.remove('mobile-toc-open');
+        document.body.classList.toggle('hide-toc', safeGet('reader-hide-toc') === '1');
+      }
+
+      if (mobileTocQuery) {
+        if (typeof mobileTocQuery.addEventListener === 'function') {
+          mobileTocQuery.addEventListener('change', syncTocForViewport);
+        } else if (typeof mobileTocQuery.addListener === 'function') {
+          mobileTocQuery.addListener(syncTocForViewport);
+        }
+      }
 
       function resetFileInputValue() {
         try {
@@ -1327,6 +1507,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             event.preventDefault();
             const target = link.getAttribute('data-target');
             if (target) scrollToTarget(target);
+            closeMobileToc();
           });
         });
       }
@@ -1713,10 +1894,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           document.body.dataset.font = savedFont;
         }
         if (safeGet('reader-hide-toc') === '1') document.body.classList.add('hide-toc');
+        syncTocForViewport();
       }
 
       initPreferences();
-      window.addEventListener('resize', updateScrollInfo);
+      window.addEventListener('resize', () => {
+        syncTocForViewport();
+        updateScrollInfo();
+      });
     })();
   </script>
 </body>
