@@ -438,7 +438,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     @media (max-width: 780px) {
       :root { --topbar-height: 46px; }
-      .app { grid-template-columns: 1fr; grid-template-rows: var(--topbar-height) minmax(0, 1fr); }
+      .app,
+      body.hide-toc .app,
+      body.mobile-toc-open .app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: var(--topbar-height) minmax(0, 1fr);
+      }
       .topbar { gap: 6px; padding: 5px 6px; }
       button, select, .file-label { height: 34px; padding: 0 9px; font-size: 13px; }
       .toolbar { gap: 5px; }
@@ -463,7 +468,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         background: rgba(0,0,0,.16);
         z-index: 11;
       }
-      .main { grid-column: 1; }
+      .main { grid-column: 1 / -1; }
       .title { max-width: 44vw; }
       #reader, .empty { width: calc(100% - 48px); }
       .status { padding-right: 42px; }
@@ -1320,6 +1325,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           requestAnimationFrame(() => {
             restoreSavedPosition(false);
             updateScrollInfo();
+            logDebug('layout.after-render', {
+              bodyClasses: document.body.className || '',
+              appGridColumns: getComputedStyle(document.querySelector('.app')).gridTemplateColumns,
+              mainClientWidth: document.querySelector('.main')?.clientWidth || 0,
+              scrollPaneClientWidth: scrollPane.clientWidth,
+              scrollPaneClientHeight: scrollPane.clientHeight,
+              scrollPaneScrollHeight: scrollPane.scrollHeight,
+              readerClientWidth: reader.clientWidth,
+              readerScrollHeight: reader.scrollHeight,
+              readerTextChars: reader.textContent.length
+            });
           });
           logDebug('openFile.done', { sections: spine.length, savedPosition: hasSavedPosition(), bookmarks: bookmarks.length });
           showToast(`全文を読み込みました（${spine.length}セクション）。`);
